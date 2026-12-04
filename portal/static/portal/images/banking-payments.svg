@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Digital Banking Cards and Citizen Payments">
+  <defs>
+    <linearGradient id="bgPay" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F7FAFF"/>
+      <stop offset="100%" stop-color="#EFF5FF"/>
+    </linearGradient>
+    <linearGradient id="cardBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14213D"/>
+      <stop offset="55%" stop-color="#1048C7"/>
+      <stop offset="100%" stop-color="#155EEF"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bgPay)"/>
+  <circle cx="150" cy="110" r="120" fill="#DBEAFE" opacity="0.5"/>
+  <circle cx="510" cy="300" r="110" fill="#DBEAFE" opacity="0.45"/>
+  <!-- Back white glass ledger card -->
+  <rect x="236" y="64" width="292" height="272" rx="18" fill="#FFFFFF" stroke="#D7E3F8" stroke-width="1.6"/>
+  <rect x="262" y="92" width="110" height="12" rx="6" fill="#14213D"/>
+  <rect x="262" y="114" width="160" height="8" rx="4" fill="#CBD5E1"/>
+  <!-- Ledger rows -->
+  <g>
+    <rect x="262" y="144" width="240" height="44" rx="10" fill="#F7F9FC" stroke="#E4EAF2"/>
+    <circle cx="286" cy="166" r="10" fill="#ECFDF3"/>
+    <path d="M282 166l3 3 5-6" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="308" y="159" width="90" height="7" rx="3.5" fill="#344054"/>
+    <rect x="308" y="171" width="58" height="6" rx="3" fill="#94A3B8"/>
+    <rect x="444" y="160" width="44" height="12" rx="6" fill="#EFF5FF"/>
+
+    <rect x="262" y="200" width="240" height="44" rx="10" fill="#F7F9FC" stroke="#E4EAF2"/>
+    <circle cx="286" cy="222" r="10" fill="#EFF5FF"/>
+    <circle cx="286" cy="222" r="4" fill="#155EEF"/>
+    <rect x="308" y="215" width="102" height="7" rx="3.5" fill="#344054"/>
+    <rect x="308" y="227" width="64" height="6" rx="3" fill="#94A3B8"/>
+    <rect x="444" y="216" width="44" height="12" rx="6" fill="#ECFDF3"/>
+
+    <rect x="262" y="256" width="240" height="44" rx="10" fill="#F7F9FC" stroke="#E4EAF2"/>
+    <circle cx="286" cy="278" r="10" fill="#EFF5FF"/>
+    <circle cx="286" cy="278" r="4" fill="#155EEF"/>
+    <rect x="308" y="271" width="84" height="7" rx="3.5" fill="#344054"/>
+    <rect x="308" y="283" width="72" height="6" rx="3" fill="#94A3B8"/>
+    <rect x="444" y="272" width="44" height="12" rx="6" fill="#EFF5FF"/>
+  </g>
+  <!-- Foreground Blue Banking Card -->
+  <rect x="88" y="118" width="248" height="156" rx="16" fill="url(#cardBlue)"/>
+  <circle cx="298" cy="154" r="48" fill="#FFFFFF" opacity="0.08"/>
+  <rect x="114" y="146" width="38" height="28" rx="6" fill="#FDE68A" opacity="0.92"/>
+  <path d="M124 146v28M138 146v28M114 160h38" stroke="#B45309" stroke-width="1.2" opacity="0.65"/>
+  <!-- Contactless waves -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.85">
+    <path d="M286 154a10 10 0 0 1 0 14"/>
+    <path d="M294 149a16 16 0 0 1 0 24"/>
+    <path d="M302 144a22 22 0 0 1 0 34"/>
+  </g>
+  <rect x="114" y="206" width="142" height="10" rx="5" fill="#FFFFFF" opacity="0.9"/>
+  <rect x="114" y="228" width="86" height="8" rx="4" fill="#93C5FD" opacity="0.85"/>
+  <circle cx="292" cy="236" r="12" fill="#FFFFFF" opacity="0.22"/>
+  <circle cx="306" cy="236" r="12" fill="#FFFFFF" opacity="0.38"/>
+</svg>

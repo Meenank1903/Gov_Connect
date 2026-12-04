@@ -1,0 +1,338 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}About Us | GovConnect{% endblock %}
+{% block body_class %}page-about{% endblock %}
+
+{% block content %}
+
+<section class="about-hero">
+    <div class="container">
+        <div class="about-hero-grid">
+            <div class="about-hero-content">
+                <div class="eyebrow-pill">
+                    <span class="status-pulse-dot" aria-hidden="true"></span>
+                    <span>About GovConnect</span>
+                </div>
+
+                <h1>
+                    Bridging fragmented<br>
+                    <span class="text-accent">public service platforms.</span>
+                </h1>
+
+                <p class="hero-description">
+                    <strong>GovConnect – Unified Government Services Portal</strong> is an academic software engineering project designed to address <em>"system integration and interoperability among government digital platforms, resulting in fragmented service delivery."</em>
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="{% url 'departments' %}" class="btn-primary">
+                        <span>Explore Directory</span>
+                        <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard' %}" class="btn-secondary">Open Dashboard</a>
+                    {% else %}
+                        <a href="{% url 'register' %}" class="btn-secondary">Create Citizen Account</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="about-problem-card">
+                <div class="about-problem-block">
+                    <span class="about-tag-muted">The Challenge</span>
+                    <h2>Fragmented Digital Silos</h2>
+                    <p>
+                        Citizens often navigate separate department portals with inconsistent interfaces, duplicated registration forms, and isolated tracking systems—leading to confusion and slow service delivery.
+                    </p>
+                </div>
+
+                <div class="about-divider"></div>
+
+                <div class="about-problem-block">
+                    <span class="about-tag-primary">The GovConnect Solution</span>
+                    <h2>One Interoperable Citizen Gateway</h2>
+                    <p>
+                        GovConnect centralizes discovery, standardized submissions, document handling, and transparent status tracking into one cohesive Django web portal backed by a relational SQLite schema.
+                    </p>
+                </div>
+
+                <div class="about-live-strip">
+                    <div>
+                        <span class="tabular-nums">{{ total_departments }}</span>
+                        <small>Departments</small>
+                    </div>
+                    <div>
+                        <span class="tabular-nums">{{ total_services }}</span>
+                        <small>Services</small>
+                    </div>
+                    <div>
+                        <span class="tabular-nums">{{ total_applications }}</span>
+                        <small>Applications</small>
+                    </div>
+                    <div>
+                        <span class="tabular-nums">{{ total_citizens }}</span>
+                        <small>Citizens</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">PORTAL MODULES</p>
+                <h2>Core Project Components</h2>
+                <p>Every module inside GovConnect works together to connect citizens with public departments through one standardized workflow.</p>
+            </div>
+        </div>
+
+        <div class="component-grid">
+            <article class="component-card reveal-up">
+                <div class="component-card-head">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="m9 12 2 2 4-4"/>
+                        </svg>
+                    </div>
+                    <span class="component-tag">Auth &amp; Identity</span>
+                </div>
+                <h3>Citizen Accounts &amp; Sessions</h3>
+                <p>
+                    Built on Django's authentication framework with custom registration (<code>RegisterForm</code>), session-aware login (<code>SessionLoginView</code> routing staff to Admin and citizens to the Dashboard), and CSRF-protected POST logout.
+                </p>
+                <ul class="component-list">
+                    <li>Password validation &amp; strength feedback</li>
+                    <li>Role-based redirect for citizens vs. staff</li>
+                    <li>Session-backed user context</li>
+                </ul>
+            </article>
+
+            <article class="component-card reveal-up">
+                <div class="component-card-head">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="3" y1="22" x2="21" y2="22"/>
+                            <line x1="6" y1="18" x2="6" y2="11"/>
+                            <line x1="10" y1="18" x2="10" y2="11"/>
+                            <line x1="14" y1="18" x2="14" y2="11"/>
+                            <line x1="18" y1="18" x2="18" y2="11"/>
+                            <polygon points="12 2 20 7 4 7"/>
+                        </svg>
+                    </div>
+                    <span class="component-tag">Service Discovery</span>
+                </div>
+                <h3>Department &amp; Service Directory</h3>
+                <p>
+                    Unifies multiple government agencies (<code>Department</code>) and their offerings (<code>Service</code>) into one searchable, filterable catalog with expandable service drawers.
+                </p>
+                <ul class="component-list">
+                    <li>Instant keyword search across agencies &amp; services</li>
+                    <li>Department &amp; availability filter controls</li>
+                    <li>One-click Apply links preselecting <code>?service=&lt;id&gt;</code></li>
+                </ul>
+            </article>
+
+            <article class="component-card reveal-up">
+                <div class="component-card-head">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <path d="m9 15 2 2 4-4"/>
+                        </svg>
+                    </div>
+                    <span class="component-tag">Intake Engine</span>
+                </div>
+                <h3>Standardized Application Form</h3>
+                <p>
+                    Replaces disparate agency forms with a unified <code>ApplicationForm</code> featuring server-side validation, selected service context, confirmation modal, and validated file uploads.
+                </p>
+                <ul class="component-list">
+                    <li>PDF documents up to 10 MB (<code>FileExtensionValidator</code>)</li>
+                    <li>JPG, PNG &amp; WebP images up to 5 MB</li>
+                    <li>Owner-or-staff private media delivery</li>
+                </ul>
+            </article>
+
+            <article class="component-card reveal-up">
+                <div class="component-card-head">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="3" width="7" height="9" rx="1"/>
+                            <rect x="14" y="3" width="7" height="5" rx="1"/>
+                            <rect x="14" y="12" width="7" height="9" rx="1"/>
+                            <rect x="3" y="16" width="7" height="5" rx="1"/>
+                        </svg>
+                    </div>
+                    <span class="component-tag">Citizen Workspace</span>
+                </div>
+                <h3>Interactive Citizen Dashboard</h3>
+                <p>
+                    Displays live statistics, proportional status breakdowns (<code>Pending</code>, <code>Under Review</code>, <code>Approved</code>, <code>Rejected</code>), and a searchable, sortable application history table.
+                </p>
+                <ul class="component-list">
+                    <li>Interactive stat cards &amp; status filter pills</li>
+                    <li>Chronological date sorting &amp; quick preview modal</li>
+                    <li>Direct shortcuts to services and profile</li>
+                </ul>
+            </article>
+
+            <article class="component-card reveal-up">
+                <div class="component-card-head">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                        </svg>
+                    </div>
+                    <span class="component-tag">Transparency</span>
+                </div>
+                <h3>Application Status Tracking</h3>
+                <p>
+                    Every submission receives a unique <code>#GC-&lt;id&gt;</code> tracking page (<code>track_application</code>) showing an accurate visual progress timeline and protected attachment downloads.
+                </p>
+                <ul class="component-list">
+                    <li>Accurate stage indicators without fabricated dates</li>
+                    <li>Visually distinct banners for Approved &amp; Rejected</li>
+                    <li>Strict user-ownership enforcement per record</li>
+                </ul>
+            </article>
+
+            <article class="component-card reveal-up">
+                <div class="component-card-head">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <span class="component-tag">Profile &amp; Admin</span>
+                </div>
+                <h3>Citizen Profile &amp; Admin Governance</h3>
+                <p>
+                    Citizens manage initials/photo avatars (<code>UserProfile</code>) and application history shortcuts, while administrators govern departments, services, users, and bulk application approvals via Django Admin.
+                </p>
+                <ul class="component-list">
+                    <li>Private authenticated profile photo streaming</li>
+                    <li>Admin search, filters &amp; bulk Approve/Reject actions</li>
+                    <li>Attachment review links inside Admin detail view</li>
+                </ul>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section section-muted">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">BANKING &amp; FINANCIAL SERVICES</p>
+                <h2>Digital Banking &amp; Public Finance Visuals</h2>
+                <p>Inspired by modern fintech and digital banking portals to deliver clear, trustworthy financial and revenue service workflows.</p>
+            </div>
+        </div>
+
+        <div class="banking-gallery-grid">
+            <article class="banking-visual-card reveal-up">
+                <div class="banking-visual-media">
+                    <img
+                        src="{% static 'portal/images/banking-hub.svg' %}"
+                        alt="Connected Digital Banking Hub and Institutional Network"
+                        loading="lazy">
+                </div>
+                <div class="banking-visual-body">
+                    <span class="component-tag">Institutional Network</span>
+                    <h3>Connected Banking &amp; Revenue Hubs</h3>
+                    <p>Illustrates centralized interoperability connecting public finance and banking institutions through one unified portal.</p>
+                </div>
+            </article>
+
+            <article class="banking-visual-card reveal-up">
+                <div class="banking-visual-media">
+                    <img
+                        src="{% static 'portal/images/banking-payments.svg' %}"
+                        alt="Digital Banking Cards and Citizen Payment Ledger"
+                        loading="lazy">
+                </div>
+                <div class="banking-visual-body">
+                    <span class="component-tag">Citizen Disbursements</span>
+                    <h3>Unified Payment &amp; Benefit Rails</h3>
+                    <p>Represents standardized digital citizen applications, fee verification, and welfare benefit disbursement workflows.</p>
+                </div>
+            </article>
+
+            <article class="banking-visual-card reveal-up">
+                <div class="banking-visual-media">
+                    <img
+                        src="{% static 'portal/images/banking-treasury.svg' %}"
+                        alt="Public Treasury Analytics and Verified Financial Security"
+                        loading="lazy">
+                </div>
+                <div class="banking-visual-body">
+                    <span class="component-tag">Treasury Oversight</span>
+                    <h3>Transparent Ledger &amp; Auditability</h3>
+                    <p>Highlights real-time status tracking, protected document verification, and transparent administrative oversight.</p>
+                </div>
+            </article>
+        </div>
+
+        <div class="model-diagram-card reveal-up">
+            <div class="panel-heading">
+                <div>
+                    <h3>Core Database Relationships</h3>
+                    <p class="panel-subtext">Schema implemented in <code>portal/models.py</code></p>
+                </div>
+                <span class="demo-tag">SQLite + Django ORM</span>
+            </div>
+
+            <div class="model-relation-grid">
+                <div class="model-box">
+                    <strong>Department</strong>
+                    <span><code>id</code>, <code>name</code>, <code>description</code></span>
+                    <small>Parent agency record</small>
+                </div>
+                <div class="model-arrow" aria-hidden="true">→</div>
+                <div class="model-box">
+                    <strong>Service</strong>
+                    <span><code>department</code> (FK), <code>name</code>, <code>description</code></span>
+                    <small>Public services per agency</small>
+                </div>
+                <div class="model-arrow" aria-hidden="true">→</div>
+                <div class="model-box">
+                    <strong>Application</strong>
+                    <span><code>user</code> (FK), <code>service</code> (FK), <code>status</code>, <code>document</code>, <code>image</code></span>
+                    <small>Citizen submissions &amp; tracking</small>
+                </div>
+                <div class="model-arrow" aria-hidden="true">↔</div>
+                <div class="model-box">
+                    <strong>User &amp; UserProfile</strong>
+                    <span><code>username</code>, <code>email</code>, <code>date_joined</code>, <code>photo</code></span>
+                    <small>Citizen identity &amp; avatar</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="cta-banner reveal-up">
+            <div>
+                <h2>Explore the Live Platform</h2>
+                <p>Browse connected departments, test the application submission workflow, or inspect your citizen dashboard.</p>
+            </div>
+            <div class="hero-buttons">
+                <a href="{% url 'departments' %}" class="btn-white">Browse Departments →</a>
+                <a href="{% url 'home' %}" class="btn-secondary">Back to Home</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

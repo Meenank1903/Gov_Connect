@@ -1,0 +1,147 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}My Profile | GovConnect{% endblock %}
+{% block body_class %}page-profile{% endblock %}
+
+{% block content %}
+
+<section class="profile-section">
+<div class="container">
+
+    <div class="page-header" style="padding-top: 0;">
+        <p class="eyebrow">CITIZEN ACCOUNT</p>
+        <h1>My Profile</h1>
+        <p>View your account details, manage your profile photo, and access your application history.</p>
+    </div>
+
+    <div class="profile-grid">
+        <div class="profile-card">
+            <div class="profile-identity">
+                {% if profile.photo %}
+                    <img
+                        src="{% url 'profile_photo' %}"
+                        alt="{{ user.username }} profile photo"
+                        class="profile-photo">
+                {% else %}
+                    <div class="profile-avatar-initials" aria-label="Initials avatar for {{ user.username }}">
+                        {{ user.username|slice:":2"|upper }}
+                    </div>
+                {% endif %}
+
+                <div>
+                    <h1>{{ user.username }}</h1>
+                    <p>{{ user.email|default:"No email recorded" }}</p>
+                    <span class="demo-tag" style="margin-top: 8px;">Citizen Account · Active</span>
+                </div>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data" class="main-form">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="form-alert-error">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="form-field">
+                    <div class="form-label-row">
+                        <label for="{{ form.photo.id_for_label }}">Profile Photo</label>
+                        <span class="optional-tag">JPG, PNG, or WebP · Max 5 MB</span>
+                    </div>
+                    <div class="file-upload-box">
+                        {{ form.photo }}
+                        <div class="file-selected-name" id="profilePhotoSelectedName"></div>
+                    </div>
+                    {% if form.photo.errors %}
+                        <div class="field-error">{{ form.photo.errors }}</div>
+                    {% endif %}
+                    <span class="field-help">Stored privately and served only to your authenticated session.</span>
+                </div>
+
+                <button type="submit" class="btn-primary full-width">
+                    Save Profile Photo
+                </button>
+            </form>
+        </div>
+
+        <div class="profile-stack">
+            <div class="profile-card">
+                <div class="panel-heading" style="margin-bottom: 12px;">
+                    <h2>Account Information</h2>
+                </div>
+
+                <div class="profile-row">
+                    <span>Username</span>
+                    <strong>{{ user.username }}</strong>
+                </div>
+
+                <div class="profile-row">
+                    <span>Email Address</span>
+                    <strong>{{ user.email|default:"Not provided" }}</strong>
+                </div>
+
+                <div class="profile-row">
+                    <span>Registration Date</span>
+                    <strong>{{ user.date_joined|date:"d M Y" }}</strong>
+                </div>
+
+                <div class="profile-row">
+                    <span>Portal Role</span>
+                    <strong>{% if user.is_staff %}Staff / Administrator{% else %}Citizen User{% endif %}</strong>
+                </div>
+            </div>
+
+            <div class="profile-card">
+                <div class="panel-heading" style="margin-bottom: 8px;">
+                    <div>
+                        <h2>Application History Shortcut</h2>
+                        <p class="panel-subtext">Summary of requests associated with your account</p>
+                    </div>
+                </div>
+
+                <div class="profile-mini-stats">
+                    <div class="profile-mini-stat">
+                        <strong class="tabular-nums">{{ application_count }}</strong>
+                        <span>Total Submitted</span>
+                    </div>
+                    <div class="profile-mini-stat">
+                        <strong class="tabular-nums">{{ pending_count }}</strong>
+                        <span>Pending</span>
+                    </div>
+                    <div class="profile-mini-stat">
+                        <strong class="tabular-nums">{{ approved_count }}</strong>
+                        <span>Approved</span>
+                    </div>
+                </div>
+
+                <div class="hero-buttons">
+                    <a href="{% url 'dashboard' %}" class="btn-primary">
+                        View Application History →
+                    </a>
+                    <a href="{% url 'apply' %}" class="btn-secondary">
+                        New Application
+                    </a>
+                </div>
+            </div>
+
+            <div class="profile-card" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+                <div>
+                    <h2 style="font-size: 16px; margin-bottom: 4px;">Session Management</h2>
+                    <p style="font-size: 13px; color: var(--muted);">Sign out securely when using a shared or public device.</p>
+                </div>
+
+                <form action="{% url 'logout' %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-secondary">
+                        Sign Out
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+</section>
+
+{% endblock %}

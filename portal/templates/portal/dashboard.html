@@ -1,0 +1,366 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}Dashboard | GovConnect{% endblock %}
+{% block body_class %}page-dashboard{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-page">
+<div class="container">
+
+    <div class="dashboard-welcome-card">
+        <div>
+            <p class="eyebrow">CITIZEN WORKSPACE</p>
+            <h1>Welcome back, {{ user.username }}.</h1>
+            <p>Monitor your submitted government service requests, inspect status updates, and launch new applications.</p>
+        </div>
+
+        <div class="dashboard-quick-actions">
+            <a href="{% url 'apply' %}" class="btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                <span>New Application</span>
+            </a>
+            <a href="{% url 'departments' %}" class="btn-secondary">
+                <span>Browse Departments</span>
+            </a>
+            <a href="{% url 'profile' %}" class="btn-secondary">
+                <span>Profile</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <button type="button" class="stat-card is-interactive is-selected" data-status-filter="all">
+            <div class="stat-card-top">
+                <span class="stat-card-label">Total Applications</span>
+                <span class="stat-card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                </span>
+            </div>
+            <h2 class="tabular-nums">{{ total }}</h2>
+            <p class="stat-card-foot">All recorded submissions</p>
+        </button>
+
+        <button type="button" class="stat-card is-interactive" data-status-filter="pending">
+            <div class="stat-card-top">
+                <span class="stat-card-label">Pending</span>
+                <span class="stat-card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                </span>
+            </div>
+            <h2 class="tabular-nums">{{ pending }}</h2>
+            <p class="stat-card-foot">Awaiting initial review</p>
+        </button>
+
+        <button type="button" class="stat-card is-interactive" data-status-filter="under review">
+            <div class="stat-card-top">
+                <span class="stat-card-label">Under Review</span>
+                <span class="stat-card-icon is-warning" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                </span>
+            </div>
+            <h2 class="tabular-nums">{{ under_review }}</h2>
+            <p class="stat-card-foot">In department evaluation</p>
+        </button>
+
+        <button type="button" class="stat-card is-interactive" data-status-filter="approved">
+            <div class="stat-card-top">
+                <span class="stat-card-label">Approved</span>
+                <span class="stat-card-icon is-success" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                </span>
+            </div>
+            <h2 class="tabular-nums">{{ approved }}</h2>
+            <p class="stat-card-foot">Rejected: {{ rejected }}</p>
+        </button>
+    </div>
+
+    <div class="dashboard-split-grid">
+        <div class="dashboard-panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Application Status Breakdown</h2>
+                    <p class="panel-subtext">Calculated directly from your {{ total }} recorded application{{ total|pluralize }}</p>
+                </div>
+                <span class="demo-tag">Live Database Counts</span>
+            </div>
+
+            {% if total > 0 %}
+                <div class="breakdown-bar" role="img" aria-label="Status breakdown: {{ pending }} pending, {{ under_review }} under review, {{ approved }} approved, {{ rejected }} rejected">
+                    {% if pending > 0 %}
+                        <div class="breakdown-segment seg-pending" style="width: {% widthratio pending total 100 %}%;" title="Pending: {{ pending }}"></div>
+                    {% endif %}
+                    {% if under_review > 0 %}
+                        <div class="breakdown-segment seg-review" style="width: {% widthratio under_review total 100 %}%;" title="Under Review: {{ under_review }}"></div>
+                    {% endif %}
+                    {% if approved > 0 %}
+                        <div class="breakdown-segment seg-approved" style="width: {% widthratio approved total 100 %}%;" title="Approved: {{ approved }}"></div>
+                    {% endif %}
+                    {% if rejected > 0 %}
+                        <div class="breakdown-segment seg-rejected" style="width: {% widthratio rejected total 100 %}%;" title="Rejected: {{ rejected }}"></div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="breakdown-bar" aria-label="No applications submitted yet"></div>
+            {% endif %}
+
+            <div class="breakdown-legend">
+                <div class="breakdown-item">
+                    <span class="breakdown-label">
+                        <span class="legend-dot seg-pending"></span>
+                        <span>Pending</span>
+                    </span>
+                    <strong class="tabular-nums">{{ pending }}</strong>
+                </div>
+                <div class="breakdown-item">
+                    <span class="breakdown-label">
+                        <span class="legend-dot seg-review"></span>
+                        <span>Under Review</span>
+                    </span>
+                    <strong class="tabular-nums">{{ under_review }}</strong>
+                </div>
+                <div class="breakdown-item">
+                    <span class="breakdown-label">
+                        <span class="legend-dot seg-approved"></span>
+                        <span>Approved</span>
+                    </span>
+                    <strong class="tabular-nums">{{ approved }}</strong>
+                </div>
+                <div class="breakdown-item">
+                    <span class="breakdown-label">
+                        <span class="legend-dot seg-rejected"></span>
+                        <span>Rejected</span>
+                    </span>
+                    <strong class="tabular-nums">{{ rejected }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Quick Access &amp; Profile</h2>
+                    <p class="panel-subtext">Shortcuts across GovConnect</p>
+                </div>
+            </div>
+
+            <div class="shortcut-list">
+                <a href="{% url 'departments' %}" class="shortcut-link">
+                    <span class="shortcut-left">
+                        <span class="shortcut-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="3" y1="22" x2="21" y2="22"/>
+                                <line x1="6" y1="18" x2="6" y2="11"/>
+                                <line x1="12" y1="18" x2="12" y2="11"/>
+                                <line x1="18" y1="18" x2="18" y2="11"/>
+                                <polygon points="12 2 20 7 4 7"/>
+                            </svg>
+                        </span>
+                        <span>
+                            <strong>Department Directory</strong>
+                            <span>Explore {{ departments|length }} connected department{{ departments|length|pluralize }}</span>
+                        </span>
+                    </span>
+                    <span>→</span>
+                </a>
+
+                <a href="{% url 'apply' %}" class="shortcut-link">
+                    <span class="shortcut-left">
+                        <span class="shortcut-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="12" y1="18" x2="12" y2="12"/>
+                                <line x1="9" y1="15" x2="15" y2="15"/>
+                            </svg>
+                        </span>
+                        <span>
+                            <strong>Submit New Request</strong>
+                            <span>Start a standardized service form</span>
+                        </span>
+                    </span>
+                    <span>→</span>
+                </a>
+
+                <a href="{% url 'profile' %}" class="shortcut-link">
+                    <span class="shortcut-left">
+                        <span class="shortcut-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                        </span>
+                        <span>
+                            <strong>Citizen Profile</strong>
+                            <span>{{ user.email|default:user.username }}</span>
+                        </span>
+                    </span>
+                    <span>→</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-panel" style="margin-top: 22px;">
+        <div class="panel-heading">
+            <div>
+                <h2>Recent Applications</h2>
+                <p class="panel-subtext">Search, filter by status, sort by date, or inspect details</p>
+            </div>
+
+            <a href="{% url 'departments' %}" class="text-link">
+                <span>Explore services</span>
+                <span>→</span>
+            </a>
+        </div>
+
+        <div class="table-controls">
+            <div class="search-box">
+                <svg class="search-box-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input
+                    type="search"
+                    id="appSearch"
+                    placeholder="Search by ID, applicant, service, or department..."
+                    aria-label="Search applications">
+            </div>
+
+            <div class="table-controls-right">
+                <div class="filter-pills" role="group" aria-label="Filter applications by status">
+                    <button type="button" class="filter-pill app-status-pill is-active" data-status="all">All</button>
+                    <button type="button" class="filter-pill app-status-pill" data-status="pending">Pending</button>
+                    <button type="button" class="filter-pill app-status-pill" data-status="under review">Under Review</button>
+                    <button type="button" class="filter-pill app-status-pill" data-status="approved">Approved</button>
+                    <button type="button" class="filter-pill app-status-pill" data-status="rejected">Rejected</button>
+                </div>
+
+                <select id="appSort" class="sort-select" aria-label="Sort applications by date">
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Application ID</th>
+                        <th>Applicant</th>
+                        <th>Service &amp; Department</th>
+                        <th>Submitted</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="applicationsTableBody">
+                    {% for application in applications %}
+                    <tr
+                        class="application-row"
+                        data-status="{{ application.status|lower }}"
+                        data-timestamp="{{ application.created_at|date:'U' }}">
+                        <td>
+                            <span class="app-id-pill">#GC-{{ application.id }}</span>
+                        </td>
+                        <td>{{ application.applicant_name }}</td>
+                        <td>
+                            <span class="service-cell-name">{{ application.service.name }}</span>
+                            <span class="service-cell-dept">{{ application.service.department.name }}</span>
+                        </td>
+                        <td class="tabular-nums">{{ application.created_at|date:"d M Y" }}</td>
+                        <td>
+                            <span class="status">{{ application.status }}</span>
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <button
+                                    type="button"
+                                    class="btn-table-action js-quick-view"
+                                    data-app-code="#GC-{{ application.id }}"
+                                    data-applicant="{{ application.applicant_name }}"
+                                    data-department="{{ application.service.department.name }}"
+                                    data-service="{{ application.service.name }}"
+                                    data-created="{{ application.created_at|date:'d M Y, H:i' }}"
+                                    data-status="{{ application.status }}"
+                                    data-app-details="{{ application.details }}"
+                                    data-track-url="{% url 'track' application.id %}">
+                                    Preview
+                                </button>
+                                <a href="{% url 'track' application.id %}" class="text-link">
+                                    Track →
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 36px 16px; color: var(--muted);">
+                            You have not submitted any applications yet.
+                            <a href="{% url 'apply' %}" class="text-link" style="margin-left: 6px;">Submit your first application →</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    <tr id="appsEmptyFilteredRow" style="display: none;">
+                        <td colspan="6" style="text-align: center; padding: 32px 16px; color: var(--muted);">
+                            No applications match your current search or status filter.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</section>
+
+<!-- Application Quick-View Modal -->
+<div class="modal-backdrop" id="appDetailModal" role="dialog" aria-modal="true" aria-labelledby="modalAppTitle">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <div>
+                <p class="eyebrow" style="margin-bottom: 4px;">APPLICATION SUMMARY</p>
+                <h3 id="modalAppTitle">Application</h3>
+            </div>
+            <button type="button" class="modal-close" data-modal-close aria-label="Close modal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <div class="modal-summary-list" id="modalAppMeta"></div>
+            <div style="margin-top: 16px;">
+                <span class="detail-tile-label">Submitted Details</span>
+                <p id="modalAppDetails" style="font-size: 13.5px; color: var(--text); margin-top: 4px;"></p>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" data-modal-close>Close</button>
+            <a href="#" id="modalAppTrackLink" class="btn-primary">Open Full Tracking →</a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

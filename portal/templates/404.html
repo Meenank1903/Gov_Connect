@@ -1,0 +1,26 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}Page Not Found | GovConnect{% endblock %}
+{% block body_class %}page-error{% endblock %}
+
+{% block content %}
+<section class="error-section">
+    <div class="container">
+        <div class="error-card reveal-up">
+            <div class="error-code">404</div>
+            <h1>Page not found</h1>
+            <p class="form-subtitle">
+                The requested resource could not be located on GovConnect. Return to the portal homepage or browse available government departments.
+            </p>
+            <div class="hero-buttons justify-center">
+                <a href="{% url 'home' %}" class="btn-primary">
+                    Return Home
+                </a>
+                <a href="{% url 'departments' %}" class="btn-secondary">
+                    Browse Departments
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

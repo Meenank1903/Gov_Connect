@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Modern Digital Banking Institution">
+  <defs>
+    <linearGradient id="bgHub" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EFF5FF"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <linearGradient id="navyRoof" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#14213D"/>
+      <stop offset="100%" stop-color="#155EEF"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bgHub)"/>
+  <circle cx="520" cy="86" r="110" fill="#DBEAFE" opacity="0.45"/>
+  <circle cx="110" cy="330" r="95" fill="#DBEAFE" opacity="0.4"/>
+  <!-- Architectural grid lines -->
+  <g stroke="#155EEF" stroke-opacity="0.08" stroke-width="1">
+    <line x1="0" y1="322" x2="640" y2="322"/>
+    <line x1="80" y1="40" x2="80" y2="360"/>
+    <line x1="560" y1="40" x2="560" y2="360"/>
+  </g>
+  <!-- Bank Building Base -->
+  <rect x="148" y="302" width="344" height="20" rx="6" fill="#CBD5E1"/>
+  <rect x="166" y="286" width="308" height="16" rx="4" fill="#E2E8F0"/>
+  <!-- Bank Pediment / Roof -->
+  <polygon points="154,132 320,62 486,132" fill="url(#navyRoof)"/>
+  <polygon points="184,126 320,76 456,126" fill="#1E3A8A" opacity="0.5"/>
+  <rect x="160" y="132" width="320" height="18" rx="4" fill="#14213D"/>
+  <!-- Central Emblem -->
+  <circle cx="320" cy="105" r="13" fill="#FFFFFF" opacity="0.95"/>
+  <path d="M320 97v16M314 105h12" stroke="#155EEF" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Glass Facade & Columns -->
+  <rect x="180" y="150" width="280" height="136" fill="#FFFFFF" stroke="#D5E3F8" stroke-width="1.5"/>
+  <g fill="#EFF5FF" stroke="#BFDBFE" stroke-width="1.2">
+    <rect x="196" y="154" width="24" height="128" rx="3"/>
+    <rect x="250" y="154" width="24" height="128" rx="3"/>
+    <rect x="366" y="154" width="24" height="128" rx="3"/>
+    <rect x="420" y="154" width="24" height="128" rx="3"/>
+  </g>
+  <!-- Center Glass Atrium & Doors -->
+  <rect x="292" y="166" width="56" height="120" rx="6" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.4"/>
+  <rect x="300" y="220" width="40" height="66" rx="4" fill="#155EEF" opacity="0.88"/>
+  <line x1="320" y1="220" x2="320" y2="286" stroke="#FFFFFF" stroke-width="1.6"/>
+  <!-- Digital Network Connection Nodes -->
+  <g stroke="#155EEF" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.65">
+    <line x1="120" y1="168" x2="180" y2="195"/>
+    <line x1="520" y1="168" x2="460" y2="195"/>
+    <line x1="130" y1="262" x2="180" y2="245"/>
+    <line x1="510" y1="262" x2="460" y2="245"/>
+  </g>
+  <g>
+    <rect x="64" y="148" width="66" height="38" rx="10" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.4"/>
+    <circle cx="82" cy="167" r="6" fill="#155EEF"/>
+    <rect x="94" y="163" width="24" height="8" rx="4" fill="#CBD5E1"/>
+    <rect x="510" y="148" width="66" height="38" rx="10" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.4"/>
+    <circle cx="528" cy="167" r="6" fill="#16A34A"/>
+    <rect x="540" y="163" width="24" height="8" rx="4" fill="#CBD5E1"/>
+    <rect x="74" y="244" width="66" height="38" rx="10" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.4"/>
+    <circle cx="92" cy="263" r="6" fill="#155EEF"/>
+    <rect x="104" y="259" width="24" height="8" rx="4" fill="#CBD5E1"/>
+    <rect x="500" y="244" width="66" height="38" rx="10" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.4"/>
+    <circle cx="518" cy="263" r="6" fill="#155EEF"/>
+    <rect x="530" y="259" width="24" height="8" rx="4" fill="#CBD5E1"/>
+  </g>
+</svg>

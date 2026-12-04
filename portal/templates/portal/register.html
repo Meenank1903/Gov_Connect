@@ -1,0 +1,177 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}Register | GovConnect{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+
+{% block content %}
+
+<section class="auth-section">
+<div class="container">
+
+    <div class="auth-shell">
+        <div class="auth-brand-panel">
+            <div class="auth-brand-inner">
+                <span class="auth-brand-tag">
+                    <span class="status-pulse-dot" aria-hidden="true"></span>
+                    <span>Unified Citizen Onboarding</span>
+                </span>
+                <h2>One account for every connected department.</h2>
+                <p>
+                    Register for GovConnect to access integrated public services, upload supporting documentation safely, and track every request transparently.
+                </p>
+            </div>
+
+            <ul class="auth-benefits">
+                <li>
+                    <span class="auth-benefit-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                        </svg>
+                    </span>
+                    <span>Submit applications across multiple agencies</span>
+                </li>
+                <li>
+                    <span class="auth-benefit-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </span>
+                    <span>Instant #GC tracking reference upon submission</span>
+                </li>
+                <li>
+                    <span class="auth-benefit-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </span>
+                    <span>Manage your profile and application history</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="auth-form-panel">
+            <p class="eyebrow">CREATE ACCOUNT</p>
+            <h1>Join GovConnect</h1>
+            <p class="form-subtitle">Set up your citizen credentials to access centralized government services.</p>
+
+            <form method="POST" class="main-form">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="form-alert-error" role="alert">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="form-field">
+                    <div class="form-label-row">
+                        <label for="{{ form.username.id_for_label }}">
+                            Username <span class="required-mark" aria-hidden="true">*</span>
+                        </label>
+                    </div>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <div class="field-error">{{ form.username.errors }}</div>
+                    {% endif %}
+                    {% if form.username.help_text %}
+                        <span class="field-help">{{ form.username.help_text }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-field">
+                    <div class="form-label-row">
+                        <label for="{{ form.email.id_for_label }}">
+                            Email Address <span class="required-mark" aria-hidden="true">*</span>
+                        </label>
+                    </div>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <div class="field-error">{{ form.email.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field">
+                    <div class="form-label-row">
+                        <label for="{{ form.password1.id_for_label }}">
+                            Password <span class="required-mark" aria-hidden="true">*</span>
+                        </label>
+                    </div>
+                    <div class="password-input-wrap">
+                        {{ form.password1 }}
+                        <button type="button" class="password-toggle-btn" aria-label="Show password" aria-pressed="false">
+                            <svg class="icon-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            <svg class="icon-eye-closed" style="display: none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                                <line x1="1" y1="1" x2="23" y2="23"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="strength-meter" id="passwordStrengthMeter" aria-live="polite">
+                        <div class="strength-bars">
+                            <span class="strength-bar"></span>
+                            <span class="strength-bar"></span>
+                            <span class="strength-bar"></span>
+                            <span class="strength-bar"></span>
+                        </div>
+                        <span class="strength-label">Use 8+ characters with letters, numbers, and symbols</span>
+                    </div>
+
+                    {% if form.password1.errors %}
+                        <div class="field-error">{{ form.password1.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field">
+                    <div class="form-label-row">
+                        <label for="{{ form.password2.id_for_label }}">
+                            Confirm Password <span class="required-mark" aria-hidden="true">*</span>
+                        </label>
+                    </div>
+                    <div class="password-input-wrap">
+                        {{ form.password2 }}
+                        <button type="button" class="password-toggle-btn" aria-label="Show password" aria-pressed="false">
+                            <svg class="icon-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            <svg class="icon-eye-closed" style="display: none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                                <line x1="1" y1="1" x2="23" y2="23"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="inline-validation-msg" id="passwordMatchMsg"></div>
+                    {% if form.password2.errors %}
+                        <div class="field-error">{{ form.password2.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn-primary full-width">
+                    <span>Create Citizen Account</span>
+                    <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </button>
+            </form>
+
+            <div class="form-bottom">
+                Already have an account?
+                <a href="{% url 'login' %}">Login here</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+</section>
+
+{% endblock %}

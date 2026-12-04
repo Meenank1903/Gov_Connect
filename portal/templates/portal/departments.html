@@ -1,0 +1,154 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}Departments | GovConnect{% endblock %}
+{% block body_class %}page-departments{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <section class="page-header">
+        <div class="page-header-row">
+            <div>
+                <p class="eyebrow">CENTRALIZED SERVICE DIRECTORY</p>
+                <h1>Government Departments</h1>
+                <p>Search across connected public departments, expand available services, and start an application with one click.</p>
+            </div>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'apply' %}" class="btn-primary">
+                    <span>Submit Application</span>
+                    <span>→</span>
+                </a>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="directory-toolbar">
+        <div class="directory-toolbar-top">
+            <div class="search-box">
+                <svg class="search-box-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input
+                    type="search"
+                    id="departmentSearch"
+                    placeholder="Search departments or services (e.g., Transport, License, Welfare)..."
+                    aria-label="Search departments and services">
+                <button type="button" class="search-clear-btn" id="clearDeptSearch" aria-label="Clear search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="directory-actions">
+                <span class="results-counter" id="deptResultsCounter"></span>
+                <button type="button" class="btn-secondary btn-small" id="toggleAllDepts">
+                    Expand All
+                </button>
+            </div>
+        </div>
+
+        {% if departments %}
+            <div class="filter-pills" role="group" aria-label="Filter departments">
+                <button type="button" class="filter-pill dept-filter-pill is-active" data-filter="all">
+                    All Departments
+                </button>
+                <button type="button" class="filter-pill dept-filter-pill" data-filter="with-services">
+                    Active Services Only
+                </button>
+                {% for department in departments %}
+                    <button type="button" class="filter-pill dept-filter-pill" data-filter="{{ department.id }}">
+                        {{ department.name }}
+                    </button>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="department-grid" id="departmentGrid">
+        {% for department in departments %}
+            <article
+                class="department-card {% if forloop.first %}is-expanded{% endif %}"
+                data-dept-id="{{ department.id }}"
+                data-dept-name="{{ department.name }}"
+                data-dept-desc="{{ department.description }}"
+                data-service-count="{{ department.services.count }}">
+
+                <button
+                    type="button"
+                    class="department-card-trigger"
+                    aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}"
+                    aria-controls="deptServices-{{ department.id }}">
+
+                    <div class="card-icon">
+                        {% include 'portal/includes/dept_icon.html' with department_name=department.name %}
+                    </div>
+
+                    <div class="department-card-meta">
+                        <div class="department-card-title-row">
+                            <h2>{{ department.name }}</h2>
+                            <span class="service-count-pill">
+                                {{ department.services.count }} service{{ department.services.count|pluralize }}
+                            </span>
+                        </div>
+
+                        <p class="department-card-desc">{{ department.description }}</p>
+
+                        <div class="department-card-footer-meta">
+                            <span class="expand-indicator">
+                                <span>View Services</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="6 9 12 15 18 9"/>
+                                </svg>
+                            </span>
+                        </div>
+                    </div>
+                </button>
+
+                <div class="department-services-panel" id="deptServices-{{ department.id }}">
+                    <div class="services-list-heading">Available Services</div>
+
+                    <ul class="service-list">
+                        {% for service in department.services.all %}
+                            <li class="service-item-row">
+                                <div class="service-item-info">
+                                    <strong>{{ service.name }}</strong>
+                                    <span>{{ service.description }}</span>
+                                </div>
+
+                                <a href="{% url 'apply' %}?service={{ service.id }}" class="btn-primary btn-small">
+                                    <span>Apply</span>
+                                    <span>→</span>
+                                </a>
+                            </li>
+                        {% empty %}
+                            <li class="service-item-row">
+                                <div class="service-item-info">
+                                    <strong>No services currently available</strong>
+                                    <span>Services configured for this department will appear here.</span>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-message">
+                <h3>No departments have been added yet</h3>
+                <p>Add departments and services in the Django Admin panel to populate this directory.</p>
+            </div>
+        {% endfor %}
+
+        <div class="empty-message" id="deptEmptySearch" style="display: none;">
+            <h3>No matching departments or services</h3>
+            <p>Try clearing your search term or selecting "All Departments" above.</p>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

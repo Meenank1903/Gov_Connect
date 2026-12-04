@@ -1,0 +1,229 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GovConnect - Unified Government Services Portal for centralized citizen access, service applications, and transparent tracking.">
+    <title>{% block title %}GovConnect | Unified Government Services{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'portal/css/style.css' %}">
+    <script src="{% static 'portal/js/main.js' %}" defer></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+<div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-gradient"></div>
+    <div class="ambient-grid"></div>
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+</div>
+
+<a href="#mainContent" class="skip-link">Skip to main content</a>
+
+<header class="topbar" id="topbar">
+    <div class="nav-container">
+        <a href="{% url 'home' %}" class="brand" aria-label="GovConnect Home">
+            <span class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"/>
+                    <circle cx="5" cy="6" r="2"/>
+                    <circle cx="19" cy="6" r="2"/>
+                    <circle cx="5" cy="18" r="2"/>
+                    <circle cx="19" cy="18" r="2"/>
+                    <line x1="6.7" y1="7.3" x2="9.7" y2="10"/>
+                    <line x1="17.3" y1="7.3" x2="14.3" y2="10"/>
+                    <line x1="6.7" y1="16.7" x2="9.7" y2="14"/>
+                    <line x1="17.3" y1="16.7" x2="14.3" y2="14"/>
+                </svg>
+            </span>
+            <span class="brand-text">GovConnect<span class="brand-dot">.</span></span>
+        </a>
+
+        <button
+            type="button"
+            class="menu-toggle"
+            id="menuToggle"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="navLinks">
+            <span></span><span></span><span></span>
+        </button>
+
+        <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+            {% with active_url=request.resolver_match.url_name %}
+            <div class="nav-group-main">
+                <a href="{% url 'home' %}" class="nav-link {% if active_url == 'home' %}is-active{% endif %}">
+                    Home
+                </a>
+                <a href="{% url 'departments' %}" class="nav-link {% if active_url == 'departments' %}is-active{% endif %}">
+                    Departments
+                </a>
+                <a href="{% url 'about' %}" class="nav-link {% if active_url == 'about' %}is-active{% endif %}">
+                    About Us
+                </a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="nav-link {% if active_url == 'dashboard' %}is-active{% endif %}">
+                        Dashboard
+                    </a>
+                    <a href="{% url 'apply' %}" class="nav-link {% if active_url == 'apply' %}is-active{% endif %}">
+                        Apply
+                    </a>
+                    <a href="{% url 'profile' %}" class="nav-link {% if active_url == 'profile' %}is-active{% endif %}">
+                        My Profile
+                    </a>
+                {% endif %}
+            </div>
+
+            <div class="nav-group-auth">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'profile' %}" class="nav-user-pill" title="Signed in as {{ user.username }}">
+                        <span class="nav-user-avatar" aria-hidden="true">{{ user.username|slice:":2"|upper }}</span>
+                        <span class="nav-user-name">{{ user.username }}</span>
+                    </a>
+                    <form action="{% url 'logout' %}" method="POST" class="nav-logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-logout">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                <polyline points="16 17 21 12 16 7"/>
+                                <line x1="21" y1="12" x2="9" y2="12"/>
+                            </svg>
+                            <span>Logout</span>
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="nav-link {% if active_url == 'login' %}is-active{% endif %}">
+                        Login
+                    </a>
+                    <a href="{% url 'register' %}" class="nav-cta {% if active_url == 'register' %}is-active{% endif %}">
+                        Get Started
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </a>
+                {% endif %}
+            </div>
+            {% endwith %}
+        </nav>
+    </div>
+</header>
+
+<div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
+
+<main id="mainContent" class="main-content">
+    {% if messages %}
+        <div class="toast-stack" id="toastStack" role="status" aria-live="polite">
+            {% for message in messages %}
+                <div class="alert toast-item {% if message.tags %}toast-{{ message.tags }}{% endif %}" data-auto-dismiss="true">
+                    <span class="toast-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="m9 12 2 2 4-4"/>
+                        </svg>
+                    </span>
+                    <span class="toast-text">{{ message }}</span>
+                    <button type="button" class="alert-close" aria-label="Close notification">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="toast-stack" id="toastStack" role="status" aria-live="polite"></div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col-brand">
+                <a href="{% url 'home' %}" class="brand footer-brand">
+                    <span class="brand-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"/>
+                            <circle cx="5" cy="6" r="2"/>
+                            <circle cx="19" cy="6" r="2"/>
+                            <circle cx="5" cy="18" r="2"/>
+                            <circle cx="19" cy="18" r="2"/>
+                            <line x1="6.7" y1="7.3" x2="9.7" y2="10"/>
+                            <line x1="17.3" y1="7.3" x2="14.3" y2="10"/>
+                            <line x1="6.7" y1="16.7" x2="9.7" y2="14"/>
+                            <line x1="17.3" y1="16.7" x2="14.3" y2="14"/>
+                        </svg>
+                    </span>
+                    <span>GovConnect<span class="brand-dot">.</span></span>
+                </a>
+                <p class="footer-tagline">
+                    A unified digital public service gateway connecting citizens and government departments through one interoperable platform.
+                </p>
+                <div class="footer-badge">
+                    <span class="status-pulse-dot" aria-hidden="true"></span>
+                    <span>Academic Demonstration Portal · Django &amp; SQLite</span>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h3>Portal</h3>
+                <ul>
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'departments' %}">Department Directory</a></li>
+                    <li><a href="{% url 'about' %}">About Us</a></li>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'dashboard' %}">Citizen Dashboard</a></li>
+                        <li><a href="{% url 'apply' %}">Submit Application</a></li>
+                    {% else %}
+                        <li><a href="{% url 'login' %}">Citizen Login</a></li>
+                        <li><a href="{% url 'register' %}">Create Account</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Citizen Services</h3>
+                <ul>
+                    <li><a href="{% url 'departments' %}">Explore Departments</a></li>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'dashboard' %}">Track Applications</a></li>
+                        <li><a href="{% url 'profile' %}">Account Profile</a></li>
+                    {% else %}
+                        <li><a href="{% url 'register' %}">Get Started</a></li>
+                        <li><a href="{% url 'login' %}">Application Tracking</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Platform Focus</h3>
+                <p class="footer-meta">
+                    Designed to address fragmented digital public service delivery through centralized discovery, standardized submissions, and transparent status tracking.
+                </p>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; {% now "Y" %} GovConnect — Unified Government Services Portal.</p>
+            <p class="footer-copy">Built with Python, Django, SQLite &amp; Vanilla Web Standards</p>
+        </div>
+    </div>
+</footer>
+
+<button type="button" class="back-to-top" id="backToTop" aria-label="Back to top" title="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="18 15 12 9 6 15"/>
+    </svg>
+</button>
+
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

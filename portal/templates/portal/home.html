@@ -1,0 +1,416 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}GovConnect | Unified Government Services{% endblock %}
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <canvas id="heroNetworkCanvas" class="hero-canvas" aria-hidden="true"></canvas>
+
+    <div class="container hero-inner">
+        <div class="hero-content">
+            <div class="eyebrow-pill">
+                <span class="status-pulse-dot" aria-hidden="true"></span>
+                <span>Unified Public Service Interoperability</span>
+            </div>
+
+            <h1>
+                Government services,<br>
+                <span class="text-accent">connected in one place.</span>
+            </h1>
+
+            <p class="hero-description">
+                GovConnect bridges fragmented digital government platforms through a single, modern citizen gateway. Discover departments, submit standardized applications, and track progress transparently without switching portals.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="{% url 'departments' %}" class="btn-primary">
+                    <span>Explore Services</span>
+                    <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </a>
+
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="btn-secondary">
+                        <span>My Dashboard</span>
+                    </a>
+                {% else %}
+                    <a href="{% url 'register' %}" class="btn-secondary">
+                        <span>Get Started</span>
+                    </a>
+                {% endif %}
+            </div>
+
+            <div class="hero-trust-row">
+                <div class="hero-trust-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="m9 12 2 2 4-4"/>
+                    </svg>
+                    <span>Single Citizen Identity</span>
+                </div>
+                <div class="hero-trust-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="3" width="20" height="14" rx="2"/>
+                        <line x1="8" y1="21" x2="16" y2="21"/>
+                        <line x1="12" y1="17" x2="12" y2="21"/>
+                    </svg>
+                    <span>Centralized Department Routing</span>
+                </div>
+                <div class="hero-trust-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <span>Live Status Visibility</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="interop-card">
+                <div class="interop-header">
+                    <div class="interop-title-group">
+                        <div class="interop-badge-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="3"/>
+                                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="interop-title">Interoperability Gateway</div>
+                            <div class="interop-subtitle">Unified Department Service Mesh</div>
+                        </div>
+                    </div>
+                    <div class="interop-live-pill">
+                        <span class="status-pulse-dot" aria-hidden="true"></span>
+                        <span>Connected</span>
+                    </div>
+                </div>
+
+                <div class="interop-diagram" id="interopDiagram">
+                    <svg class="interop-svg" viewBox="0 0 440 310" role="img" aria-label="Diagram showing GovConnect connecting Transport, Welfare, Revenue, and Health departments">
+                        <defs>
+                            <radialGradient id="hubGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#155EEF" stop-opacity="0.22"/>
+                                <stop offset="100%" stop-color="#155EEF" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+
+                        <circle cx="220" cy="155" r="88" fill="url(#hubGlow)"/>
+                        <circle cx="220" cy="155" r="56" class="interop-hub-ring"/>
+
+                        <!-- Base Connecting Lines -->
+                        <path id="path-transport" d="M 96 72 Q 160 105 220 155" class="interop-link-base"/>
+                        <path id="path-welfare" d="M 344 72 Q 280 105 220 155" class="interop-link-base"/>
+                        <path id="path-revenue" d="M 96 238 Q 160 205 220 155" class="interop-link-base"/>
+                        <path id="path-health" d="M 344 238 Q 280 205 220 155" class="interop-link-base"/>
+
+                        <!-- Animated Flow Lines -->
+                        <path d="M 96 72 Q 160 105 220 155" class="interop-link-flow" data-link="transport"/>
+                        <path d="M 344 72 Q 280 105 220 155" class="interop-link-flow" data-link="welfare"/>
+                        <path d="M 96 238 Q 160 205 220 155" class="interop-link-flow" data-link="revenue"/>
+                        <path d="M 344 238 Q 280 205 220 155" class="interop-link-flow" data-link="health"/>
+
+                        <!-- Traveling Data Pulses -->
+                        <circle r="3.5" fill="#155EEF">
+                            <animateMotion dur="3.4s" repeatCount="indefinite" path="M 96 72 Q 160 105 220 155"/>
+                        </circle>
+                        <circle r="3.5" fill="#155EEF">
+                            <animateMotion dur="3.8s" begin="0.8s" repeatCount="indefinite" path="M 344 72 Q 280 105 220 155"/>
+                        </circle>
+                        <circle r="3.5" fill="#155EEF">
+                            <animateMotion dur="3.6s" begin="1.4s" repeatCount="indefinite" path="M 96 238 Q 160 205 220 155"/>
+                        </circle>
+                        <circle r="3.5" fill="#155EEF">
+                            <animateMotion dur="4.1s" begin="2.1s" repeatCount="indefinite" path="M 344 238 Q 280 205 220 155"/>
+                        </circle>
+
+                        <!-- Central Hub Node -->
+                        <g>
+                            <rect x="160" y="126" width="120" height="58" rx="14" fill="#14213D" stroke="#155EEF" stroke-width="1.8"/>
+                            <text x="220" y="151" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="700" font-family="Inter, sans-serif">GovConnect</text>
+                            <text x="220" y="168" text-anchor="middle" fill="#93C5FD" font-size="10" font-weight="600" font-family="Inter, sans-serif">Unified Core</text>
+                        </g>
+
+                        <!-- Department Nodes -->
+                        <g class="interop-node-group" data-node="transport" tabindex="0">
+                            <rect x="26" y="38" width="132" height="54" rx="11" class="interop-node-box"/>
+                            <circle cx="44" cy="65" r="5" fill="#155EEF"/>
+                            <text x="56" y="61" fill="#14213D" font-size="11.5" font-weight="700" font-family="Inter, sans-serif">Transport</text>
+                            <text x="56" y="76" fill="#667085" font-size="9.5" font-family="Inter, sans-serif">Licensing &amp; Permits</text>
+                        </g>
+
+                        <g class="interop-node-group" data-node="welfare" tabindex="0">
+                            <rect x="282" y="38" width="132" height="54" rx="11" class="interop-node-box"/>
+                            <circle cx="300" cy="65" r="5" fill="#155EEF"/>
+                            <text x="312" y="61" fill="#14213D" font-size="11.5" font-weight="700" font-family="Inter, sans-serif">Public Welfare</text>
+                            <text x="312" y="76" fill="#667085" font-size="9.5" font-family="Inter, sans-serif">Citizen Assistance</text>
+                        </g>
+
+                        <g class="interop-node-group" data-node="revenue" tabindex="0">
+                            <rect x="26" y="218" width="132" height="54" rx="11" class="interop-node-box"/>
+                            <circle cx="44" cy="245" r="5" fill="#155EEF"/>
+                            <text x="56" y="241" fill="#14213D" font-size="11.5" font-weight="700" font-family="Inter, sans-serif">Revenue</text>
+                            <text x="56" y="256" fill="#667085" font-size="9.5" font-family="Inter, sans-serif">Certificates &amp; Tax</text>
+                        </g>
+
+                        <g class="interop-node-group" data-node="health" tabindex="0">
+                            <rect x="282" y="218" width="132" height="54" rx="11" class="interop-node-box"/>
+                            <circle cx="300" cy="245" r="5" fill="#155EEF"/>
+                            <text x="312" y="241" fill="#14213D" font-size="11.5" font-weight="700" font-family="Inter, sans-serif">Health Dept</text>
+                            <text x="312" y="256" fill="#667085" font-size="9.5" font-family="Inter, sans-serif">Medical Services</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <div class="interop-footer">
+                    <div class="interop-mini-stat">
+                        <span class="interop-mini-label">Departments</span>
+                        <span class="interop-mini-val tabular-nums">{{ total_departments }} Active</span>
+                    </div>
+                    <div class="interop-mini-stat">
+                        <span class="interop-mini-label">Services</span>
+                        <span class="interop-mini-val tabular-nums">{{ total_services }} Listed</span>
+                    </div>
+                    <div class="interop-mini-stat">
+                        <span class="interop-mini-label">Workflow</span>
+                        <span class="interop-mini-val">Standardized</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="metrics-strip" aria-label="Portal database metrics">
+    <div class="container">
+        <div class="metrics-header-bar">
+            <span class="metrics-caption">Real-time counts derived directly from the portal SQLite database</span>
+            <span class="demo-tag">Academic Demonstration Data</span>
+        </div>
+
+        <div class="metrics-grid">
+            <div class="metric-card reveal-up">
+                <div class="metric-top">
+                    <span class="metric-label">Connected Departments</span>
+                    <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="3" y1="22" x2="21" y2="22"/>
+                        <line x1="6" y1="18" x2="6" y2="11"/>
+                        <line x1="10" y1="18" x2="10" y2="11"/>
+                        <line x1="14" y1="18" x2="14" y2="11"/>
+                        <line x1="18" y1="18" x2="18" y2="11"/>
+                        <polygon points="12 2 20 7 4 7"/>
+                    </svg>
+                </div>
+                <div class="metric-value tabular-nums count-up" data-target="{{ total_departments }}">{{ total_departments }}</div>
+                <div class="metric-sub">Registered public agencies</div>
+            </div>
+
+            <div class="metric-card reveal-up">
+                <div class="metric-top">
+                    <span class="metric-label">Available Services</span>
+                    <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                </div>
+                <div class="metric-value tabular-nums count-up" data-target="{{ total_services }}">{{ total_services }}</div>
+                <div class="metric-sub">Citizen-ready digital forms</div>
+            </div>
+
+            <div class="metric-card reveal-up">
+                <div class="metric-top">
+                    <span class="metric-label">Applications Recorded</span>
+                    <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                    </svg>
+                </div>
+                <div class="metric-value tabular-nums count-up" data-target="{{ total_applications }}">{{ total_applications }}</div>
+                <div class="metric-sub">Tracked inside the database</div>
+            </div>
+
+            <div class="metric-card reveal-up">
+                <div class="metric-top">
+                    <span class="metric-label">Citizen Accounts</span>
+                    <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                </div>
+                <div class="metric-value tabular-nums count-up" data-target="{{ total_citizens }}">{{ total_citizens }}</div>
+                <div class="metric-sub">Active demonstration profiles</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">SERVICE DIRECTORY</p>
+                <h2>Explore Government Departments</h2>
+                <p>Browse integrated public departments and launch service applications from one centralized directory.</p>
+            </div>
+
+            <a href="{% url 'departments' %}" class="text-link">
+                <span>View all departments</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                    <polyline points="12 5 19 12 12 19"/>
+                </svg>
+            </a>
+        </div>
+
+        <div class="card-grid">
+            {% for department in departments|slice:":6" %}
+                <article class="service-card reveal-up">
+                    <div class="service-card-head">
+                        <div class="card-icon">
+                            {% include 'portal/includes/dept_icon.html' with department_name=department.name %}
+                        </div>
+                        <span class="service-count-pill">
+                            {{ department.services.count }} service{{ department.services.count|pluralize }}
+                        </span>
+                    </div>
+
+                    <h3>{{ department.name }}</h3>
+                    <p>{{ department.description }}</p>
+
+                    <a href="{% url 'departments' %}" class="card-link">
+                        <span>Explore Department</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </a>
+                </article>
+            {% empty %}
+                <div class="empty-message">
+                    <h3>No departments available yet</h3>
+                    <p>Departments added via the Django admin panel will appear here automatically.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section section-muted">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">PLATFORM CAPABILITIES</p>
+                <h2>Built to Solve Fragmented Service Delivery</h2>
+                <p>Designed around interoperability, unified citizen workflows, and clear application accountability.</p>
+            </div>
+        </div>
+
+        <div class="feature-grid">
+            <div class="feature-item reveal-up">
+                <div class="card-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                    </svg>
+                </div>
+                <h3>Cross-Department Interoperability</h3>
+                <p>Replace disconnected department websites with a single catalog where citizens discover every public service effortlessly.</p>
+            </div>
+
+            <div class="feature-item reveal-up">
+                <div class="card-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <path d="m9 15 2 2 4-4"/>
+                    </svg>
+                </div>
+                <h3>Standardized Submissions</h3>
+                <p>Preselected service routing, validated applicant inputs, and secure PDF or image attachments in one consistent workflow.</p>
+            </div>
+
+            <div class="feature-item reveal-up">
+                <div class="card-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                </div>
+                <h3>Transparent Status Tracking</h3>
+                <p>Monitor every application from submission through department review and final approval or rejection from your personal dashboard.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">HOW IT WORKS</p>
+                <h2>From Discovery to Resolution in Four Steps</h2>
+            </div>
+        </div>
+
+        <div class="steps-grid">
+            <div class="step-card reveal-up">
+                <div class="step-number">01</div>
+                <h3>Create Your Account</h3>
+                <p>Register once with your citizen credentials to manage all department requests under a single profile.</p>
+            </div>
+
+            <div class="step-card reveal-up">
+                <div class="step-number">02</div>
+                <h3>Select a Service</h3>
+                <p>Search the department directory to find the exact public service you need and inspect its details.</p>
+            </div>
+
+            <div class="step-card reveal-up">
+                <div class="step-number">03</div>
+                <h3>Submit Application</h3>
+                <p>Complete the guided request form, attach supporting documents if needed, and confirm submission.</p>
+            </div>
+
+            <div class="step-card reveal-up">
+                <div class="step-number">04</div>
+                <h3>Track Progress</h3>
+                <p>View live status updates — Pending, Under Review, Approved, or Rejected — inside your dashboard.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-cta">
+    <div class="container">
+        <div class="cta-banner reveal-up">
+            <div>
+                <h2>Ready to access connected public services?</h2>
+                <p>Explore available government departments or sign in to submit and track your applications seamlessly.</p>
+            </div>
+            <div class="hero-buttons">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'apply' %}" class="btn-white">Submit Application →</a>
+                {% else %}
+                    <a href="{% url 'register' %}" class="btn-white">Get Started →</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'portal/js/network-bg.js' %}" defer></script>
+{% endblock %}

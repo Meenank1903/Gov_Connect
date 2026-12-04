@@ -1,0 +1,141 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}Login | GovConnect{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+
+{% block content %}
+
+<section class="auth-section">
+<div class="container">
+
+    <div class="auth-shell">
+        <div class="auth-brand-panel">
+            <div class="auth-brand-inner">
+                <span class="auth-brand-tag">
+                    <span class="status-pulse-dot" aria-hidden="true"></span>
+                    <span>Citizen Access Gateway</span>
+                </span>
+                <h2>Welcome back to unified public services.</h2>
+                <p>
+                    Sign in once to browse connected government departments, submit standardized requests, and monitor your application status in real time.
+                </p>
+            </div>
+
+            <ul class="auth-benefits">
+                <li>
+                    <span class="auth-benefit-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </span>
+                    <span>Session-protected Django authentication</span>
+                </li>
+                <li>
+                    <span class="auth-benefit-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                        </svg>
+                    </span>
+                    <span>Track Pending, Under Review, Approved &amp; Rejected statuses</span>
+                </li>
+                <li>
+                    <span class="auth-benefit-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" rx="1"/>
+                            <rect x="14" y="3" width="7" height="7" rx="1"/>
+                            <rect x="14" y="14" width="7" height="7" rx="1"/>
+                            <rect x="3" y="14" width="7" height="7" rx="1"/>
+                        </svg>
+                    </span>
+                    <span>Access all integrated departments from one dashboard</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="auth-form-panel">
+            <p class="eyebrow">SIGN IN</p>
+            <h1>Login to GovConnect</h1>
+            <p class="form-subtitle">Enter your account credentials to continue to your workspace.</p>
+
+            {% if form.errors %}
+                <div class="form-alert-error" role="alert">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span>Invalid username or password. Please verify your credentials and try again.</span>
+                </div>
+            {% endif %}
+
+            <form method="POST" class="main-form">
+                {% csrf_token %}
+
+                <div class="form-field">
+                    <div class="form-label-row">
+                        <label for="{{ form.username.id_for_label }}">
+                            Username <span class="required-mark" aria-hidden="true">*</span>
+                        </label>
+                    </div>
+                    <input
+                        type="text"
+                        name="{{ form.username.html_name }}"
+                        id="{{ form.username.id_for_label }}"
+                        value="{{ form.username.value|default:'' }}"
+                        placeholder="Enter your username"
+                        autocomplete="username"
+                        required>
+                </div>
+
+                <div class="form-field">
+                    <div class="form-label-row">
+                        <label for="{{ form.password.id_for_label }}">
+                            Password <span class="required-mark" aria-hidden="true">*</span>
+                        </label>
+                    </div>
+                    <div class="password-input-wrap">
+                        <input
+                            type="password"
+                            name="{{ form.password.html_name }}"
+                            id="{{ form.password.id_for_label }}"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required>
+                        <button type="button" class="password-toggle-btn" aria-label="Show password" aria-pressed="false">
+                            <svg class="icon-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            <svg class="icon-eye-closed" style="display: none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                                <line x1="1" y1="1" x2="23" y2="23"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                <button type="submit" class="btn-primary full-width">
+                    <span>Login to Portal</span>
+                    <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </button>
+            </form>
+
+            <div class="form-bottom">
+                New to GovConnect?
+                <a href="{% url 'register' %}">Create a citizen account</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+</section>
+
+{% endblock %}

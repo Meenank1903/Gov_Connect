@@ -1,0 +1,193 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}New Application | GovConnect{% endblock %}
+{% block body_class %}page-form{% endblock %}
+
+{% block content %}
+
+<section class="form-section">
+<div class="container">
+
+    <div class="page-header" style="padding-top: 0;">
+        <p class="eyebrow">SERVICE REQUEST</p>
+        <h1>Submit an Application</h1>
+        <p>Complete the standardized request form below. Your application will be routed to the selected department and tracked in your dashboard.</p>
+    </div>
+
+    <div class="apply-layout">
+        <div class="form-card">
+            <form method="POST" enctype="multipart/form-data" class="main-form" id="applicationForm">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="form-alert-error" role="alert">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        <div>{{ form.non_field_errors }}</div>
+                    </div>
+                {% endif %}
+
+                <div class="form-field">
+                    <div class="form-label-row">
+                        <label for="{{ form.service.id_for_label }}">
+                            Government Service <span class="required-mark" aria-hidden="true">*</span>
+                        </label>
+                    </div>
+                    {{ form.service }}
+                    {% if form.service.errors %}
+                        <div class="field-error">{{ form.service.errors }}</div>
+                    {% endif %}
+                    <span class="field-help">Select the public service you are applying for.</span>
+                </div>
+
+                <div class="form-field">
+                    <div class="form-label-row">
+                        <label for="{{ form.applicant_name.id_for_label }}">
+                            Applicant Full Name <span class="required-mark" aria-hidden="true">*</span>
+                        </label>
+                    </div>
+                    {{ form.applicant_name }}
+                    <div class="inline-validation-msg" id="applicantInlineMsg"></div>
+                    {% if form.applicant_name.errors %}
+                        <div class="field-error">{{ form.applicant_name.errors }}</div>
+                    {% endif %}
+                    <span class="field-help">Minimum 3 characters. Use the full legal name for verification.</span>
+                </div>
+
+                <div class="form-field">
+                    <div class="form-label-row">
+                        <label for="{{ form.details.id_for_label }}">
+                            Application Details <span class="required-mark" aria-hidden="true">*</span>
+                        </label>
+                        <span class="char-counter" id="detailsCharCounter">0 characters</span>
+                    </div>
+                    {{ form.details }}
+                    {% if form.details.errors %}
+                        <div class="field-error">{{ form.details.errors }}</div>
+                    {% endif %}
+                    <span class="field-help">Include purpose, reference numbers, or eligibility notes for department review.</span>
+                </div>
+
+                <div class="form-field">
+                    <div class="form-label-row">
+                        <label for="{{ form.document.id_for_label }}">Supporting PDF Document</label>
+                        <span class="optional-tag">Optional · PDF up to 10 MB</span>
+                    </div>
+                    <div class="file-upload-box">
+                        {{ form.document }}
+                        <div class="file-selected-name" id="documentSelectedName"></div>
+                    </div>
+                    {% if form.document.errors %}
+                        <div class="field-error">{{ form.document.errors }}</div>
+                    {% endif %}
+                    {% if form.document.help_text %}
+                        <span class="field-help">{{ form.document.help_text }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-field">
+                    <div class="form-label-row">
+                        <label for="{{ form.image.id_for_label }}">Supporting Image</label>
+                        <span class="optional-tag">Optional · JPG, PNG, WebP up to 5 MB</span>
+                    </div>
+                    <div class="file-upload-box">
+                        {{ form.image }}
+                        <div class="file-selected-name" id="imageSelectedName"></div>
+                    </div>
+                    {% if form.image.errors %}
+                        <div class="field-error">{{ form.image.errors }}</div>
+                    {% endif %}
+                    {% if form.image.help_text %}
+                        <span class="field-help">{{ form.image.help_text }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="hero-buttons" style="margin-top: 26px;">
+                    <button type="submit" class="btn-primary full-width">
+                        <span>Review &amp; Submit Application</span>
+                        <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+
+            <div style="margin-top: 20px;">
+                <a href="{% url 'dashboard' %}" class="text-link">
+                    ← Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <aside class="service-summary-card" aria-label="Selected service summary">
+            <span class="service-summary-badge" id="summaryDeptName">Unified Portal</span>
+            <h2 id="summaryServiceName">Select a government service</h2>
+            <p class="service-summary-desc" id="summaryServiceDesc">
+                Choose a service from the dropdown to inspect its department and submission guidance.
+            </p>
+
+            <div class="summary-checklist">
+                <div class="summary-check-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                    <span>Assigned a unique <strong>#GC</strong> tracking ID immediately after submission.</span>
+                </div>
+                <div class="summary-check-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    <span>Uploaded documents are protected and accessible only to you and authorized staff.</span>
+                </div>
+                <div class="summary-check-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <span>Track status updates anytime from your Citizen Dashboard.</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+</div>
+</section>
+
+{{ services_meta|json_script:"servicesMetaJson" }}
+
+<!-- Submission Confirmation Modal -->
+<div class="modal-backdrop" id="confirmSubmitModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <div>
+                <p class="eyebrow" style="margin-bottom: 4px;">CONFIRM SUBMISSION</p>
+                <h3 id="confirmModalTitle">Ready to submit your application?</h3>
+            </div>
+            <button type="button" class="modal-close" data-modal-close aria-label="Cancel submission">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <p>Please verify that the service and applicant details below are accurate before submitting.</p>
+            <div class="modal-summary-list" id="confirmModalSummary"></div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" data-modal-close>Review Form</button>
+            <button type="button" class="btn-primary" id="confirmSubmitBtn">
+                <span>Confirm &amp; Submit</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
