@@ -343,7 +343,6 @@ Configure these before a production deployment:
 | `ALLOWED_HOSTS` | `127.0.0.1,localhost` | Comma-separated hostnames accepted by Django |
 | `DATABASE_PATH` | Project `db.sqlite3` | Absolute or relative SQLite database path |
 | `CSRF_TRUSTED_ORIGINS` | Empty | Comma-separated trusted HTTPS origins used with `DEBUG=False` |
-| `DATABASE_URL` | Empty | External PostgreSQL URL used by Vercel deployments |
 
 PowerShell example:
 
@@ -390,40 +389,6 @@ gunicorn govconnect.wsgi:application --bind 0.0.0.0:8000
 ```
 
 Gunicorn is also included in `requirements.txt`, but Windows deployments commonly use a compatible reverse proxy and Windows WSGI/ASGI hosting option instead of running Gunicorn natively.
-
-## Vercel Deployment
-
-The project includes `api/index.py` and `vercel.json`. Vercel uses the API entrypoint for the Django WSGI application and runs migrations plus static collection during the build.
-
-Create an external PostgreSQL database before deployment. Neon, Supabase, Railway, and similar providers are suitable. Set these Vercel environment variables for every deployment environment:
-
-| Variable | Example |
-|---|---|
-| `DATABASE_URL` | `postgresql://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require` |
-| `SECRET_KEY` | A long random Django secret |
-| `DEBUG` | `False` |
-| `ALLOWED_HOSTS` | `your-project.vercel.app,.vercel.app` |
-| `CSRF_TRUSTED_ORIGINS` | `https://your-project.vercel.app` |
-
-SQLite should not be used for a Vercel deployment. Serverless filesystem storage is ephemeral, so database changes and uploaded files may be lost or unavailable.
-
-Deploy from the existing GitHub repository:
-
-```powershell
-npm install -g vercel
-vercel login
-vercel
-vercel --prod
-```
-
-You can also import the repository from the Vercel dashboard and add the environment variables above before the first production deployment.
-
-The build command in `vercel.json` runs:
-
-```text
-python manage.py collectstatic --noinput
-python manage.py migrate --noinput
-```
 
 ## Resetting a Local Development Database
 
