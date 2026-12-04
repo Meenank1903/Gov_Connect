@@ -1,0 +1,15 @@
+{
+  "buildCommand": "python manage.py collectstatic --noinput && python manage.py migrate --noinput",
+  "functions": {
+    "api/index.py": {
+      "memory": 1024,
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ]
+}

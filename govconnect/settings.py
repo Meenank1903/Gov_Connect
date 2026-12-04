@@ -34,7 +34,7 @@ DEBUG = os.environ.get('DEBUG', 'True').strip().lower() in {
 
 ALLOWED_HOSTS = os.environ.get(
     'ALLOWED_HOSTS',
-    '127.0.0.1,localhost'
+    '127.0.0.1,localhost,.vercel.app'
 )
 ALLOWED_HOSTS = [
     host.strip()
@@ -90,17 +90,30 @@ WSGI_APPLICATION = 'govconnect.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASE_PATH = os.environ.get(
-    'DATABASE_PATH',
-    str(BASE_DIR / 'db.sqlite3')
-)
+DATABASE_URL = os.environ.get('DATABASE_URL')
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': DATABASE_PATH,
+if DATABASE_URL:
+    import dj_database_url
+
+    DATABASES = {
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            conn_health_checks=True,
+        )
     }
-}
+else:
+    DATABASE_PATH = os.environ.get(
+        'DATABASE_PATH',
+        str(BASE_DIR / 'db.sqlite3')
+    )
+
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': DATABASE_PATH,
+        }
+    }
 
 
 # Password validation
