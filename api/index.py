@@ -8,6 +8,23 @@ if PROJECT_ROOT not in sys.path:
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "govconnect.settings")
 
-from django.core.wsgi import get_wsgi_application
+from django.core.asgi import get_asgi_application
 
-app = get_wsgi_application()
+django_app = get_asgi_application()
+
+
+async def app(scope, receive, send):
+    if scope["type"] in {"http", "websocket"}:
+        path = scope.get("path", "")
+
+        for function_prefix in ("/api/index.py", "/api/index"):
+            if path == function_prefix:
+                scope["path"] = "/"
+                scope["root_path"] = ""
+                break
+            if path.startswith(function_prefix + "/"):
+                scope["path"] = path[len(function_prefix):] or "/"
+                scope["root_path"] = ""
+                break
+
+    await django_app(scope, receive, send)
