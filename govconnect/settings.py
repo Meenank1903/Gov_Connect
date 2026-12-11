@@ -13,8 +13,22 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 
+import dj_database_url
+from dotenv import load_dotenv
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR / '.env.local')
+load_dotenv(BASE_DIR / '.env')
+
+IS_VERCEL = os.environ.get('VERCEL', '').strip().lower() in {
+    '1',
+    'true',
+    'yes',
+    'on',
+}
 
 
 # Quick-start development settings - unsuitable for production
@@ -25,7 +39,10 @@ SECRET_KEY = os.environ.get(
     'django-insecure-local-development-key'
 )
 
-DEBUG = os.environ.get('DEBUG', 'True').strip().lower() in {
+DEBUG = os.environ.get(
+    'DEBUG',
+    'False' if IS_VERCEL else 'True'
+).strip().lower() in {
     '1',
     'true',
     'yes',
@@ -34,13 +51,22 @@ DEBUG = os.environ.get('DEBUG', 'True').strip().lower() in {
 
 ALLOWED_HOSTS = os.environ.get(
     'ALLOWED_HOSTS',
-    '127.0.0.1,localhost'
+    '127.0.0.1,localhost,.vercel.app'
 )
 ALLOWED_HOSTS = [
     host.strip()
     for host in ALLOWED_HOSTS.split(',')
     if host.strip()
 ]
+for env_host_key in (
+    'VERCEL_URL',
+    'VERCEL_BRANCH_URL',
+    'VERCEL_PROJECT_PRODUCTION_URL',
+    'RENDER_EXTERNAL_HOSTNAME',
+):
+    host_val = os.environ.get(env_host_key)
+    if host_val and host_val not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(host_val)
 
 
 # Application definition
@@ -90,17 +116,36 @@ WSGI_APPLICATION = 'govconnect.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASE_PATH = os.environ.get(
-    'DATABASE_PATH',
-    str(BASE_DIR / 'db.sqlite3')
+DATABASE_URL = (
+    os.environ.get('DATABASE_URL')
+    or os.environ.get('POSTGRES_URL')
+    or os.environ.get('DATABASE_URL_UNPOOLED')
 )
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': DATABASE_PATH,
+if DATABASE_URL:
+    DATABASES = {
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            conn_health_checks=True,
+            ssl_require=True,
+        )
     }
-}
+    DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ.get('PGDATABASE', 'govconnect'),
+            'USER': os.environ.get('PGUSER', 'postgres'),
+            'PASSWORD': os.environ.get('PGPASSWORD', ''),
+            'HOST': os.environ.get('PGHOST', 'localhost'),
+            'PORT': os.environ.get('PGPORT', '5432'),
+            'OPTIONS': {
+                'sslmode': os.environ.get('PGSSLMODE', 'prefer'),
+            },
+        }
+    }
 
 
 # Password validation
@@ -141,14 +186,32 @@ LOGOUT_REDIRECT_URL = 'home'
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+DEFAULT_MEDIA_ROOT = '/tmp/media' if IS_VERCEL else (BASE_DIR / 'media')
+MEDIA_ROOT = Path(os.environ.get('MEDIA_ROOT', DEFAULT_MEDIA_ROOT))
+
+VERCEL_BLOB_CONFIGURED = any(
+    os.environ.get(key)
+    for key in (
+        'BLOB_STORE_ID',
+        'BLOB_READ_WRITE_TOKEN',
+        'VERCEL_BLOB_READ_WRITE_TOKEN',
+    )
+)
+if IS_VERCEL and not VERCEL_BLOB_CONFIGURED:
+    raise ImproperlyConfigured(
+        'Connect a Vercel Blob store before deploying uploaded media.'
+    )
 
 STORAGES = {
     'default': {
-        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+        'BACKEND': (
+            'portal.storage.VercelBlobStorage'
+            if IS_VERCEL
+            else 'django.core.files.storage.FileSystemStorage'
+        ),
     },
     'staticfiles': {
         'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
@@ -179,6 +242,17 @@ if not DEBUG:
         ).split(',')
         if origin.strip()
     ]
+    for env_host_key in (
+        'VERCEL_URL',
+        'VERCEL_BRANCH_URL',
+        'VERCEL_PROJECT_PRODUCTION_URL',
+        'RENDER_EXTERNAL_HOSTNAME',
+    ):
+        host_val = os.environ.get(env_host_key)
+        if host_val:
+            origin = f'https://{host_val}'
+            if origin not in CSRF_TRUSTED_ORIGINS:
+                CSRF_TRUSTED_ORIGINS.append(origin)
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

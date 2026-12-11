@@ -12,14 +12,14 @@ GovConnect is a Django-based government services portal that connects citizens w
 - Profile photo upload and private profile-photo delivery
 - Staff/admin application review and bulk approval or rejection
 - Responsive interface with search, sorting, navigation, animations, and accessible controls
-- SQLite database for local development
+- PostgreSQL database for local development and production
 
 ## Technology Stack
 
 | Component | Technology |
 |---|---|
 | Backend framework | Django 5.2.8 |
-| Database | SQLite 3 |
+| Database | PostgreSQL |
 | Forms and authentication | Django forms and authentication system |
 | Static file serving | Django staticfiles with WhiteNoise |
 | Production server | Gunicorn |
@@ -32,7 +32,7 @@ GovConnect is a Django-based government services portal that connects citizens w
 Gov_Bridge/
 |-- manage.py
 |-- requirements.txt
-|-- db.sqlite3
+|-- render.yaml
 |-- .gitignore
 |-- govconnect/
 |   |-- settings.py
@@ -42,6 +42,7 @@ Gov_Bridge/
 |   `-- __init__.py
 |-- portal/
 |   |-- models.py
+|   |-- storage.py
 |   |-- views.py
 |   |-- forms.py
 |   |-- urls.py
@@ -113,7 +114,7 @@ deactivate
 
 ## Database and Relationships
 
-The database is SQLite and is stored at `db.sqlite3` by default. `DATABASE_PATH` can change its location.
+The database is PostgreSQL. Set `DATABASE_URL` for a hosted or production database, or use `PGDATABASE`, `PGUSER`, `PGPASSWORD`, `PGHOST`, `PGPORT`, and `PGSSLMODE` for a local or custom PostgreSQL server.
 
 ### Department
 
@@ -181,14 +182,13 @@ Application attachments are private. Regular users may download or view attachme
 |---|---|
 | `manage.py` | Django command-line entry point. Sets `govconnect.settings` and forwards commands to Django. |
 | `requirements.txt` | Python dependencies used by the project. |
-| `db.sqlite3` | Local SQLite database. It is ignored by Git in this project. |
-| `.gitignore` | Excludes virtual environments, environment variables, uploads, collected static files, cache, and SQLite from version control. |
+| `.gitignore` | Excludes virtual environments, environment variables, uploads, collected static files, and cache from version control. |
 
 ### `govconnect/`
 
 | File | Purpose |
 |---|---|
-| `settings.py` | Configures apps, middleware, templates, SQLite, authentication redirects, static/media storage, security, and environment variables. |
+| `settings.py` | Configures apps, middleware, templates, PostgreSQL, authentication redirects, static/media storage, security, and environment variables. |
 | `urls.py` | Defines `/admin/`, `/login/`, and includes all routes from `portal.urls`. |
 | `asgi.py` | ASGI entry point for asynchronous servers. |
 | `wsgi.py` | WSGI entry point for Gunicorn and other WSGI servers. |
@@ -205,6 +205,7 @@ Application attachments are private. Regular users may download or view attachme
 | `admin.py` | Configures Django Admin lists, search, filters, attachment links, and approval/rejection actions. |
 | `apps.py` | Registers the `portal` Django application. |
 | `tests.py` | Contains Django test cases for pages, authentication, applications, uploads, permissions, and status flows. |
+| `storage.py` | Stores uploads in private Vercel Blob storage when deployed on Vercel; local development uses Django filesystem storage. |
 
 ### `portal/migrations/`
 
@@ -330,8 +331,6 @@ Get-ChildItem -Recurse -Include *.pyc -Force | Remove-Item -Force
 Get-ChildItem -Recurse -Directory -Include __pycache__ -Force | Remove-Item -Recurse -Force
 ```
 
-Do not delete `db.sqlite3` or migration files while preserving existing data unless you intentionally want to reset the project.
-
 ## Environment Variables
 
 Configure these before a production deployment:
@@ -341,7 +340,15 @@ Configure these before a production deployment:
 | `SECRET_KEY` | Development-only key | Django cryptographic signing key |
 | `DEBUG` | `True` | Enables Django debug behavior when set to true/1/yes/on |
 | `ALLOWED_HOSTS` | `127.0.0.1,localhost` | Comma-separated hostnames accepted by Django |
-| `DATABASE_PATH` | Project `db.sqlite3` | Absolute or relative SQLite database path |
+| `DATABASE_URL` | PostgreSQL connection URL | Preferred production connection string |
+| `PGDATABASE` | `govconnect` | Local PostgreSQL database name |
+| `PGUSER` | `postgres` | Local PostgreSQL username |
+| `PGPASSWORD` | Empty | Local PostgreSQL password |
+| `PGHOST` | `localhost` | Local PostgreSQL host |
+| `PGPORT` | `5432` | Local PostgreSQL port |
+| `PGSSLMODE` | `prefer` | PostgreSQL SSL mode |
+| `BLOB_READ_WRITE_TOKEN` | Set by Vercel | Private Vercel Blob credentials; never commit or share this token |
+| `BLOB_STORE_ID` | Set by Vercel when using OIDC | Private Blob store identifier used with Vercel OIDC |
 | `CSRF_TRUSTED_ORIGINS` | Empty | Comma-separated trusted HTTPS origins used with `DEBUG=False` |
 
 PowerShell example:
@@ -350,7 +357,7 @@ PowerShell example:
 $env:SECRET_KEY = "replace-with-a-long-random-secret"
 $env:DEBUG = "False"
 $env:ALLOWED_HOSTS = "example.com,www.example.com"
-$env:DATABASE_PATH = "C:\sites\govconnect\db.sqlite3"
+$env:DATABASE_URL = "postgresql://postgres:password@localhost:5432/govconnect"
 $env:CSRF_TRUSTED_ORIGINS = "https://example.com,https://www.example.com"
 ```
 
@@ -370,7 +377,7 @@ For production:
 python manage.py collectstatic --noinput
 ```
 
-WhiteNoise is enabled to serve collected static assets. Runtime uploads are stored under `media/` and require persistent storage with appropriate backup and access controls when deployed.
+WhiteNoise is enabled to serve collected static assets. Local uploads are stored under `media/`. On Vercel, uploads use a private Vercel Blob store; elsewhere, configure persistent storage with appropriate backup and access controls.
 
 ## Production
 
@@ -390,12 +397,51 @@ gunicorn govconnect.wsgi:application --bind 0.0.0.0:8000
 
 Gunicorn is also included in `requirements.txt`, but Windows deployments commonly use a compatible reverse proxy and Windows WSGI/ASGI hosting option instead of running Gunicorn natively.
 
+## Deploying on Render
+
+The repository includes a Render Blueprint in `render.yaml`. It creates a Django web service, collects static files during the build, runs database migrations when the service starts, and starts the app with Gunicorn.
+
+The Blueprint creates a managed PostgreSQL database and attaches it to the web service through `DATABASE_URL`. A persistent disk remains mounted at `/var/data` for uploaded media. Applying the Blueprint may require the PostgreSQL database plan configured in `render.yaml`.
+
+To deploy:
+
+1. Push this repository to GitHub.
+2. In Render, choose **New → Blueprint** and connect the GitHub repository.
+3. Review the `govconnect` web service and persistent disk from `render.yaml`, then apply the Blueprint.
+4. Wait for the build and deploy to finish. Render sets the service hostname; Django uses it for allowed-host and CSRF checks.
+5. Create an administrator account from the service Shell:
+
+   ```bash
+   python manage.py createsuperuser
+   ```
+
+The Blueprint generates `SECRET_KEY` and sets `DEBUG=False`. If you attach a custom domain, add its hostname to `ALLOWED_HOSTS` and its HTTPS origin to `CSRF_TRUSTED_ORIGINS` in the Render environment settings.
+
+## Deploying on Vercel
+
+Vercel's function filesystem is temporary, so Vercel deployments require a private Blob store for user uploads. From the linked Vercel project, create and connect one with:
+
+```powershell
+vercel blob create-store govconnect-files --access private --yes
+```
+
+The command connects the store to the project's environments and configures Blob credentials (a read-write token, or a store ID paired with Vercel OIDC). Django uses the Vercel Blob Python SDK for uploads and downloads; access remains behind the existing authenticated profile-photo and application-attachment routes. Vercel deployments fail clearly if no Blob credentials are configured. Local `runserver` continues using the `media/` directory.
+
+Vercel detects the Django project from `manage.py` and uses `govconnect.wsgi.application`. Connect the project to the GitHub repository for automatic deployments on push, or deploy the current branch manually:
+
+```powershell
+vercel --prod
+```
+
+Ensure the Vercel project has `DATABASE_URL` and `BLOB_READ_WRITE_TOKEN` configured for Production before deploying.
+
+Vercel Hobby includes 1 GB of Blob storage, 10,000 simple operations, 2,000 advanced operations, and 10 GB of Blob data transfer. The Hobby plan does not charge for Blob overages, but Blob access may be unavailable after a limit is exceeded.
+
 ## Resetting a Local Development Database
 
 Only use this when the current local database can be discarded.
 
 ```powershell
-Remove-Item .\db.sqlite3
 python manage.py migrate
 python manage.py createsuperuser
 ```

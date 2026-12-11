@@ -1,5 +1,7 @@
 from io import BytesIO
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from PIL import Image
 from django.test import TestCase
@@ -10,6 +12,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 
 from .models import Department, Service, Application
+from .storage import VercelBlobStorage
 
 
 class GovConnectTests(TestCase):
@@ -334,3 +337,72 @@ class GovConnectTests(TestCase):
         self.assertContains(response, static('portal/images/banking-payments.svg'))
         self.assertContains(response, static('portal/images/banking-treasury.svg'))
         self.assertContains(response, 'Core Database Relationships')
+
+
+class VercelBlobStorageTests(TestCase):
+    @patch('portal.storage.blob.get_blob')
+    def test_open_downloads_from_private_blob_storage(self, get_blob):
+        get_blob.return_value = SimpleNamespace(body=b'private bytes')
+
+        stored_file = VercelBlobStorage().open('profile_photos/avatar.png')
+
+        self.assertEqual(stored_file.read(), b'private bytes')
+        get_blob.assert_called_once_with(
+            'profile_photos/avatar.png',
+            access='private',
+        )
+
+    @patch('portal.storage.blob.put_blob')
+    def test_save_uploads_privately_and_returns_blob_path(self, put_blob):
+        put_blob.return_value = SimpleNamespace(
+            pathname='profile_photos/avatar-random.png'
+        )
+        content = SimpleUploadedFile(
+            'avatar.png',
+            b'private bytes',
+            content_type='image/png',
+        )
+
+        saved_name = VercelBlobStorage()._save(
+            'profile_photos/avatar.png',
+            content,
+        )
+
+        self.assertEqual(saved_name, 'profile_photos/avatar-random.png')
+        put_blob.assert_called_once_with(
+            'profile_photos/avatar.png',
+            b'private bytes',
+            access='private',
+            add_random_suffix=True,
+            content_type='image/png',
+        )
+
+    def test_private_profile_file_url_uses_authenticated_route(self):
+        self.assertEqual(
+            VercelBlobStorage().url('profile_photos/avatar.png'),
+            reverse('profile_photo'),
+        )
+
+    def test_private_application_file_url_uses_access_controlled_route(self):
+        application = Application.objects.create(
+            user=User.objects.create_user(username='blob-file-owner'),
+            service=Service.objects.create(
+                department=Department.objects.create(
+                    name='Blob Test Department',
+                    description='Test department',
+                ),
+                name='Blob Test Service',
+                description='Test service',
+            ),
+            applicant_name='Test Applicant',
+            details='Test application',
+            document='applications/documents/supporting.pdf',
+        )
+
+        self.assertEqual(
+            VercelBlobStorage().url(application.document.name),
+            reverse(
+                'application_attachment',
+                args=(application.pk, 'document'),
+            ),
+        )
